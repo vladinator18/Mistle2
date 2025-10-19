@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mistle - Survive the Swarm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #2a2a2a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .particle {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: rgba(26, 153, 138, 0.3);
+            pointer-events: none;
+            animation: float 8s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #3a3a3a 0%, #4a4a4a 50%, #3a3a3a 100%);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #cc7047;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 60px,
+                    rgba(0,0,0,0.08) 60px,
+                    rgba(0,0,0,0.08) 61px
+                );
+            pointer-events: none;
+        }
+
+        .logo-container {
+            margin-bottom: 3rem;
+            z-index: 1;
+        }
+
+        .logo-container img {
+            max-width: 600px;
+            width: 90%;
+            height: auto;
+            filter: drop-shadow(0 6px 25px rgba(204, 112, 71, 0.5));
+        }
+
+        .tagline {
+            font-size: 1.8rem;
+            color: #cc7047;
+            margin-top: 1rem;
+            text-align: center;
+            padding: 0 2rem;
+            z-index: 1;
+            font-weight: bold;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.05rem;
+        }
+
+        .cta-button {
+            margin-top: 3rem;
+            padding: 1.5rem 3rem;
+            background: linear-gradient(145deg, #cc7047, #b85f3a);
+            color: #e0e0e0;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.15rem;
+            z-index: 1;
+            box-shadow: 
+                0 8px 16px rgba(204, 112, 71, 0.3),
+                inset 0 -2px 8px rgba(0, 0, 0, 0.3),
+                inset 0 2px 8px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(145deg, #1a998a, #158073);
+            box-shadow: 
+                0 12px 24px rgba(26, 153, 138, 0.5),
+                inset 0 -2px 8px rgba(0, 0, 0, 0.3),
+                inset 0 2px 8px rgba(255, 255, 255, 0.2),
+                0 0 30px rgba(26, 153, 138, 0.4);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .cta-button:active {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 
+                0 4px 12px rgba(26, 153, 138, 0.4),
+                inset 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 3.5rem;
+            color: #cc7047;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.7), 0 0 20px rgba(204, 112, 71, 0.3);
+            letter-spacing: 0.1rem;
+        }
+
+        .features {
+            background: #3a3a3a;
+            border-top: 4px solid #4a4a4a;
+            border-bottom: 4px solid #4a4a4a;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: #4a4a4a;
+            padding: 2rem;
+            border: 3px solid #6d6d6d;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .feature-card:hover {
+            border-color: #1a998a;
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(26, 153, 138, 0.4);
+            background: #4a4a4a;
+        }
+
+        .feature-card h3 {
+            color: #cc7047;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .feature-card p {
+            color: #d0d0d0;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        .gameplay {
+            background: #2a2a2a;
+        }
+
+        .gameplay-content {
+            background: #3a3a3a;
+            padding: 3rem;
+            border: 3px solid #4a4a4a;
+            margin-top: 2rem;
+            border-left: 6px solid #1a998a;
+        }
+
+        .gameplay-content p {
+            color: #d0d0d0;
+            line-height: 1.9;
+            font-size: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .story {
+            background: #3a3a3a;
+            border-top: 4px solid #4a4a4a;
+            border-bottom: 4px solid #4a4a4a;
+        }
+
+        .story-box {
+            background: #4a4a4a;
+            padding: 3rem;
+            border-left: 6px solid #cc7047;
+            margin-top: 2rem;
+        }
+
+        .story-box p {
+            color: #d0d0d0;
+            line-height: 1.9;
+            font-size: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .story-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .concept-art {
+            background: #2a2a2a;
+        }
+
+        .gallery {
+            margin-top: 3rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #4a4a4a;
+            background: #3a3a3a;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            border-color: #1a998a;
+            transform: scale(1.03);
+            box-shadow: 0 10px 35px rgba(26, 153, 138, 0.5);
+        }
+
+        .gallery-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, #4a4a4a, #6d6d6d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6d6d6d;
+            font-size: 6rem;
+            transition: all 0.3s;
+        }
+
+        .gallery-item:hover .gallery-image {
+            color: #cc7047;
+            background: linear-gradient(135deg, #4a4a4a, #3a3a3a);
+        }
+
+        .gallery-caption {
+            padding: 1.2rem;
+            background: #2a2a2a;
+            border-top: 3px solid #cc7047;
+        }
+
+        .gallery-caption h3 {
+            color: #cc7047;
+            font-size: 1.3rem;
+            margin-bottom: 0;
+            letter-spacing: 0.05rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(42, 42, 42, 0.96);
+            backdrop-filter: blur(12px);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            max-width: 90%;
+            max-height: 80%;
+            background: #3a3a3a;
+            border: 4px solid #1a998a;
+            box-shadow: 0 0 60px rgba(26, 153, 138, 0.6);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4a4a4a, #6d6d6d);
+            color: #6d6d6d;
+            font-size: 5rem;
+        }
+
+        .modal-caption {
+            padding: 2.5rem;
+            background: #2a2a2a;
+            border-top: 4px solid #cc7047;
+        }
+
+        .modal-caption h3 {
+            color: #cc7047;
+            font-size: 2.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-caption p {
+            color: #d0d0d0;
+            font-size: 1.15rem;
+            line-height: 1.7;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #cc7047;
+            font-size: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .close:hover {
+            color: #1a998a;
+            text-shadow: 0 0 15px #1a998a;
+            transform: scale(1.1);
+        }
+
+        footer {
+            background: #3a3a3a;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 4px solid #cc7047;
+        }
+
+        footer p {
+            color: #d0d0d0;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .social-links {
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            color: #cc7047;
+            text-decoration: none;
+            margin: 0 1.5rem;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .social-links a:hover {
+            color: #1a998a;
+            text-shadow: 0 0 12px #1a998a;
+        }
+
+        @media (max-width: 768px) {
+            .logo-container img {
+                max-width: 350px;
+            }
+            
+            .tagline {
+                font-size: 1.3rem;
+            }
+
+            h2 {
+                font-size: 2.5rem;
+            }
+
+            section {
+                padding: 3rem 1rem;
+            }
+
+            .modal-image {
+                height: 400px;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-button {
+                font-size: 1rem;
+                padding: 1.2rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="https://i.imgur.com/placeholder.png" alt="Mistle Logo" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22200%22%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Courier New%22 font-size=%2272%22 fill=%22%231a998a%22%3EMISTLE%3C/text%3E%3C/svg%3E';">
+        </div>
+        <p class="tagline">Survive the swarm. Fight the plague. Save the People.</p>
+        <button class="cta-button" onclick="document.querySelector('.concept-art').scrollIntoView({behavior: 'smooth'})">View Concept Art</button>
+    </header>
+
+    <section class="features">
+        <h2>Key Features</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>🦠 Roguelike Progression</h3>
+                <p>Complete levels to earn currency and upgrade your fumigation gear. Each run makes you stronger, pushing deeper into infected zones.</p>
+            </div>
+            <div class="feature-card">
+                <h3>💀 Legacy Echoes</h3>
+                <p>Your past attempts leave behind echoes that interact with future runs. Death isn't the end—it's part of the strategy.</p>
+            </div>
+            <div class="feature-card">
+                <h3>⚡ Health-Based Strategy</h3>
+                <p>Survive longer to earn streak bonuses, upgrades, and score multipliers. Every second counts in the fight against the swarm.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🌆 Dynamic Environments</h3>
+                <p>Battle through urban decay—from rural outskirts to dense cities, sewers, and slums. Each area brings unique enemies and hazards.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🎮 Mist-Based Combat</h3>
+                <p>Wield your fumigation gear against insect-like enemies. Cleanse infected civilians and turn them back to normal.</p>
+            </div>
+            <div class="feature-card">
+                <h3>👁️ Pixel Horror Style</h3>
+                <p>Retro visuals meet Lovecraftian horror. Experience unsettling body-horror themes in atmospheric pixel art.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gameplay">
+        <h2>Gameplay</h2>
+        <div class="gameplay-content">
+            <p>Step into the boots of a lone fumigator tasked with preventing a vector-borne outbreak from consuming the city. Armed with specialized misting gear, you'll fight through swarms of evolved insects and infected civilians.</p>
+            <p>Each level completed rewards you with currency to upgrade your equipment, preparing you for increasingly difficult zones. Save infected people by fumigating them back to health. But beware—if you die, you return to square one, though echoes of your previous attempts remain to aid (or haunt) your journey.</p>
+            <p>Master the health-based survival system: staying alive longer yields powerful streak bonuses and score multipliers. Will you play it safe or risk everything for a higher score?</p>
+        </div>
+    </section>
+
+    <section class="story">
+        <h2>The Story</h2>
+        <div class="story-box">
+            <p>A disease has evolved beyond comprehension. What began as a vector-borne illness has mutated into something far more sinister—a plague that transforms both insects and humans into grotesque, hostile creatures.</p>
+            <p>As a fumigator, you're humanity's last line of defense. Push deeper into hazardous zones—from the decaying slums to the flooded sewers, from abandoned outskirts to the heart of infected cities. Each run brings you closer to understanding the true nature of the outbreak.</p>
+            <p>But the disease isn't the only thing that lingers. Echoes of your past failures haunt these streets, shaping the path forward. The question isn't whether you'll survive—it's how far you'll get before the swarm overwhelms you.</p>
+        </div>
+    </section>
+
+    <section class="concept-art">
+        <h2>Concept Art Gallery</h2>
+        <div class="gallery">
+            <div class="gallery-item" onclick="openModal(0)">
+                <div class="gallery-image">🦟</div>
+                <div class="gallery-caption">
+                    <h3>Insect Swarm</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(1)">
+                <div class="gallery-image">🏚️</div>
+                <div class="gallery-caption">
+                    <h3>Urban Decay</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(2)">
+                <div class="gallery-image">🧪</div>
+                <div class="gallery-caption">
+                    <h3>Fumigation Gear</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(3)">
+                <div class="gallery-image">🌊</div>
+                <div class="gallery-caption">
+                    <h3>Flooded Sewers</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(4)">
+                <div class="gallery-image">👤</div>
+                <div class="gallery-caption">
+                    <h3>Infected Civilians</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(5)">
+                <div class="gallery-image">🏙️</div>
+                <div class="gallery-caption">
+                    <h3>City Center</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(6)">
+                <div class="gallery-image">👻</div>
+                <div class="gallery-caption">
+                    <h3>Echo Mechanic</h3>
+                </div>
+            </div>
+
+            <div class="gallery-item" onclick="openModal(7)">
+                <div class="gallery-image">🎭</div>
+                <div class="gallery-caption">
+                    <h3>Boss Encounters</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="artModal" class="modal" onclick="closeModal(event)">
+        <span class="close" onclick="closeModal(event)">&times;</span>
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-image" id="modalImage"></div>
+            <div class="modal-caption">
+                <h3 id="modalTitle"></h3>
+                <p id="modalDescription"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>MISTLE - A 2D Pixel-Action Platformer</p>
+        <p>Genre: Platformer | Action | Roguelike | Hack-n-Slash</p>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">Discord</a>
+            <a href="#">Newsletter</a>
+        </div>
+        <p style="margin-top: 2rem; font-size: 0.9rem;">© 2025 Mistle. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Create floating particle effect
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            document.body.appendChild(particle);
+        }
+
+        const galleryData = [
+            { icon: '🦟', title: 'Insect Swarm', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.' },
+            { icon: '🏚️', title: 'Urban Decay', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.' },
+            { icon: '🧪', title: 'Fumigation Gear', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.' },
+            { icon: '🌊', title: 'Flooded Sewers', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.' },
+            { icon: '👤', title: 'Infected Civilians', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores.' },
+            { icon: '🏙️', title: 'City Center', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.' },
+            { icon: '👻', title: 'Echo Mechanic', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam.' },
+            { icon: '🎭', title: 'Boss Encounters', desc: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.' }
+        ];
+
+        function openModal(index) {
+            const modal = document.getElementById('artModal');
+            const data = galleryData[index];
+            
+            document.getElementById('modalImage').textContent = data.icon;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalDescription').textContent = data.desc;
+            
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            const modal = document.getElementById('artModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
